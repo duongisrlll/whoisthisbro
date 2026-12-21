@@ -1,0 +1,136 @@
+local p = game:GetService("Players")
+local rs = game:GetService("ReplicatedStorage")
+local db = game:GetService("Debris")
+local tw = game:GetService("TweenService")
+local run = game:GetService("RunService")
+
+local plr = p.LocalPlayer
+local char = plr.Character or plr.CharacterAdded:Wait()
+
+local function s(id, d, v)
+	task.delay(d, function()
+		local snd = Instance.new("Sound")
+		snd.SoundId = "rbxassetid://" .. id
+		snd.Volume = v or 1
+		snd.RollOffMaxDistance = 80
+		snd.Parent = char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso") or char.PrimaryPart
+		snd:Play()
+		db:AddItem(snd, 5)
+	end)
+end
+
+local function a()
+	local h = char:WaitForChild("Humanoid")
+	local an = Instance.new("Animation")
+	an.AnimationId = "rbxassetid://123464270068243"
+	local tr = h:LoadAnimation(an)
+	tr:Play()
+	return tr
+end
+
+local function v()
+	local b = rs:FindFirstChild("Emotes")
+	if not b then return end
+	local fx = b:FindFirstChild("VFX")
+	if not fx then return end
+	local ra = fx.RealAssets:FindFirstChild("Emerge")
+	if not ra then return end
+	local m = ra:FindFirstChild("VictimCLone")
+	if not m then
+		warn("VictimCLone missing")
+		return
+	end
+
+	local c = m:Clone()
+	c.Name = "Victim"
+	c:SetPrimaryPartCFrame(char:GetPivot() * CFrame.new(3, 0, 0))
+	c.Parent = workspace
+
+	local h2 = c:FindFirstChildOfClass("Humanoid")
+	local wT, lT
+	local lp = c:GetPrimaryPartCFrame().Position
+
+	if h2 then
+		local w = Instance.new("Animation")
+		w.AnimationId = "rbxassetid://89642715363301"
+		wT = h2:LoadAnimation(w)
+		wT.Looped = true
+
+		local l = Instance.new("Animation")
+		l.AnimationId = "rbxassetid://12351854556"
+		lT = h2:LoadAnimation(l)
+		lT.Looped = true
+	end
+
+	local mv = false
+	local jp = false
+	local cn
+
+	local function u()
+		if jp then
+			if wT and wT.IsPlaying then
+				wT:Stop()
+			end
+			if lT and not lT.IsPlaying then
+				lT:Play()
+			end
+		else
+			if lT and lT.IsPlaying then
+				lT:Stop()
+			end
+			if mv and wT and not wT.IsPlaying then
+				wT:Play()
+			elseif not mv and wT and wT.IsPlaying then
+				wT:Stop()
+			end
+		end
+	end
+
+	cn = run.RenderStepped:Connect(function()
+		if not char or not char:FindFirstChild("HumanoidRootPart") or not c.PrimaryPart then return end
+		local rt = char.HumanoidRootPart
+		local gp = rt.CFrame * CFrame.new(3, 0, 0)
+		local d = (gp.Position - c.PrimaryPart.Position).Magnitude
+
+		mv = d > 0.1
+		u()
+
+		local t = tw:Create(c.PrimaryPart, TweenInfo.new(0.2), { CFrame = gp })
+		t:Play()
+	end)
+
+	local h3 = char:WaitForChild("Humanoid")
+	h3.StateChanged:Connect(function(_, s)
+		if s == Enum.HumanoidStateType.Freefall or s == Enum.HumanoidStateType.Jumping then
+			jp = true
+			u()
+		elseif s == Enum.HumanoidStateType.Landed then
+			jp = false
+			u()
+		end
+	end)
+
+	h3.Died:Connect(function()
+		if cn then cn:Disconnect() end
+		if wT then wT:Stop() end
+		if lT then lT:Stop() end
+		if c then c:Destroy() end
+	end)
+end
+
+local function r()
+	s("104813362309681", 0, 1)
+	s("103206475338370", 0.01, 0.8)
+	a()
+	v()
+end
+
+r()
+clone.CanCollide = false
+
+local re = rs:FindFirstChild("Replication")
+if re and re:IsA("RemoteEvent") then
+	re.OnClientEvent:Connect(function()
+		r()
+	end)
+end
