@@ -1,0 +1,94 @@
+local l=game.ReplicatedStorage.Emotes.VFX.RealAssets.HugeSlash.S1.s1
+local v=l:Clone()
+v.Parent=game.Players.LocalPlayer.Character.HumanoidRootPart
+for _,c in ipairs(v:GetChildren())do if c:IsA("ParticleEmitter")then c:Emit(1)c.Enabled=false end end
+
+local p=game:GetService("Players")
+local r=game:GetService("ReplicatedStorage")
+local t=game:GetService("TweenService")
+local d=game:GetService("Debris")
+local rs=game:GetService("RunService")
+
+local pl=p.LocalPlayer
+local ch=pl.Character or pl.CharacterAdded:Wait()
+local h=ch:WaitForChild("Humanoid")
+local function s(id,v)
+	local s=Instance.new("Sound")
+	s.SoundId="rbxassetid://"..id
+	s.Volume=v or 1
+	s.Looped=true
+	s.RollOffMaxDistance=120
+	s.Parent=ch:FindFirstChild("Torso") or ch:FindFirstChild("UpperTorso") or ch.PrimaryPart
+	s:Play()
+	d:AddItem(s,10)
+	return s
+end
+
+local function a(id)
+	local an=Instance.new("Animation")
+	an.AnimationId="rbxassetid://"..id
+	local tr=h:LoadAnimation(an)
+	tr:Play()
+	return tr
+end
+
+local function sp()
+	local r=ch:FindFirstChild("HumanoidRootPart")
+	if not r then return end
+	local p=Instance.new("Part")
+	p.Size=Vector3.new(55,35,10)
+	p.Transparency=1
+	p.Anchored=true
+	p.CanCollide=false
+	p.CFrame=r.CFrame*CFrame.new(0,-10,-4)
+	p.Parent=workspace
+	d:AddItem(p,1)
+	t:Create(p,TweenInfo.new(0.19,Enum.EasingStyle.Linear),{CFrame=r.CFrame*CFrame.new(0,-10,-114)}):Play()
+end
+local function run()
+	local ls=s("103835306879590",3)
+	local at=a(120001337057214)
+	sp()
+	task.delay(5,function()
+		if ls then ls:Stop()end
+	end)
+end
+
+run()
+wait(0.7)
+l=game.ReplicatedStorage.Emotes.VFX.RealAssets.HugeSlash.S1.s2
+v=l:Clone()
+v.Parent=game.Players.LocalPlayer.Character.HumanoidRootPart
+for _,c in ipairs(v:GetChildren())do if c:IsA("ParticleEmitter")then c:Emit(1)c.Enabled=false end end
+
+wait(1)
+l=game.ReplicatedStorage.Emotes.VFX.RealAssets.HugeSlash.S1.s3
+v=l:Clone()
+v.Parent=game.Players.LocalPlayer.Character.HumanoidRootPart
+for _,c in ipairs(v:GetChildren())do if c:IsA("ParticleEmitter")then c:Emit(1)c.Enabled=false end end
+
+wait(1.5)
+
+local rep=r.Replication
+firesignal(rep.OnClientEvent,{Intensity=15,Effect="Camshake"})
+
+local paths={
+	"SLASH.SLASH",
+	"SLASH.M",
+	"SLASH.ggg",
+	"SLASH.i",
+	"SLASH.ls",
+	"SLASH.move",
+	"SLASH.rs",
+	"SLASH.slashy",
+	"SLASH"
+}
+for _,path in ipairs(paths)do
+	l=game.ReplicatedStorage.Emotes.VFX.RealAssets.HugeSlash
+	for seg in string.gmatch(path,"[^%.]+")do
+		l=l[seg]
+	end
+	v=l:Clone()
+	v.Parent=game.Players.LocalPlayer.Character.HumanoidRootPart
+	for _,c in ipairs(v:GetChildren())do if c:IsA("ParticleEmitter")then c:Emit(4)c.Enabled=false end end
+end
